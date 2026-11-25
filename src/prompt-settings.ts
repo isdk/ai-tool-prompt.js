@@ -74,6 +74,8 @@ export interface AIPromptSettings {
   modelSize?: string|number
   excludeModels?: AIModelNameRules
   templateFormat?: string
+  // where the template came from; 'model' means the template the model file stores
+  templateSource?: 'model' | 'prompt'
   // the default prompt tempalte data if any
   prompt?: AIDefaultPrompt
   version?: {[ver: string]: AIDefaultPrompt}
@@ -99,6 +101,7 @@ export const AIPromptSchema = {
   description: {type: 'string'},
   modelPattern: {type: 'any'},
   templateFormat: {type: 'string'},
+  templateSource: {type: 'string'},
   prompt: {type: 'any'},
   version: {type: 'any'},
   parameters: {type: 'any'},
