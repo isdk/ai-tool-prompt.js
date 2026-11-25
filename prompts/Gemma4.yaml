@@ -5,7 +5,7 @@ type: system
 supports:
   - thinkMode: ['deep', 'off']
 shouldThink:
-  thinkTag: ["<|channel>thought\n", "<channel|>"]
+  thinkTag: ["<|channel>thought\n", '<channel|>']
 prompt:
   bot_token: '<|turn>'
   eot_token: '<turn|>'

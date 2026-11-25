@@ -3,13 +3,13 @@ templateFormat: hf
 type: system
 prompt:
   bos_token: '<｜begin▁of▁sentence｜>'
-  eos_token: "<｜end▁of▁sentence｜>"
+  eos_token: '<｜end▁of▁sentence｜>'
 supports:
   - 'tools'
   - thinkMode: ['deep']
 shouldThink:
   mode: 'deep'
-  thinkTag: ["<think>", "</think>"]
+  thinkTag: ['<think>', '</think>']
 # For mathematical problems, it is advisable to include a directive in your prompt such as:
 # "Please reason step by step, and put your final answer within \boxed{}."
 template: >-
@@ -73,4 +73,3 @@ parameters:
   '@':
     temperature: 0.6 # 0.5-0.7
     top_p: 0.95
-

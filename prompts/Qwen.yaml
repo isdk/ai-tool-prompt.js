@@ -17,12 +17,12 @@ version:
       - thinkMode: ['deep']
     shouldThink:
       mode: deep
-      thinkTag: ["<think>", "</think>"]
+      thinkTag: ['<think>', '</think>']
   qwen3:
     supports:
       - thinkMode: ['deep', 'off']
     shouldThink:
-      thinkTag: ["<think>", "</think>"]
+      thinkTag: ['<think>', '</think>']
     prompt:
       blankThink: "\n<think>\n\n</think>"
   qwen3-qwopus-think:
@@ -54,7 +54,7 @@ version:
       - thinkMode: ['deep']
     shouldThink:
       mode: deep
-      thinkTag: ["<think>", "</think>"]
+      thinkTag: ['<think>', '</think>']
     prompt:
       assistant_suffix: "\n<think>"
   # fuseo1-qwq:

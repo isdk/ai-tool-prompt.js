@@ -78,8 +78,8 @@ parameters:
     top_k: 64
     top_p: 0.95
 modelPattern:
-  'medgemma':  !re /(?:^|[-_])(medgemma-27b)(?:[-_]|$)/i
-  'gemma3':  !re /(?:^|[-_])(medgemma|gemma[-_]3)(?:[-_]|$)/i
+  'medgemma': !re /(?:^|[-_])(medgemma-27b)(?:[-_]|$)/i
+  'gemma3': !re /(?:^|[-_])(medgemma|gemma[-_]3)(?:[-_]|$)/i
   '@': !re /(?:^|[-_])(?:shield|code)?(gemma)[-_]2(?:[-_]|$)/i
   # {%- set prev_message = {} -%}
   # {% for message in messages %}

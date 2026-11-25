@@ -35,7 +35,7 @@ version:
       {%- if add_generation_prompt and messages[-1]['role'] != 'assistant' -%}
         {{-'<|role|>assistant<|says|>'-}}
       {%- endif -%}
-  "mistral2-v20":
+  'mistral2-v20':
     prompt:
       eos_token: '</s>'
     template: |-
@@ -83,11 +83,11 @@ template: |-
       {{-'Assistant:'-}}
   {%- endif -%}
 modelPattern:
-  "mistral2-v20": !re /^openbuddy-mistral2-.*-v20(?:[.]\d)?-/i
-  "zen-v21": !re /^openbuddy-zen-.*-v21(?:[.]\d)?-/i
-  "2x": !re /^openbuddy-.*-v2\d(?:[.]\d)?-/i
-  "1x": !re /^openbuddy-.*-v1\d(?:[.]\d)?-/i
-  "@": !re /^openbuddy-/i
+  'mistral2-v20': !re /^openbuddy-mistral2-.*-v20(?:[.]\d)?-/i
+  'zen-v21': !re /^openbuddy-zen-.*-v21(?:[.]\d)?-/i
+  '2x': !re /^openbuddy-.*-v2\d(?:[.]\d)?-/i
+  '1x': !re /^openbuddy-.*-v1\d(?:[.]\d)?-/i
+  '@': !re /^openbuddy-/i
 
 priority: 10
 #priority: -1 # low priority less than 0 means if there are built-in template in the model, it will be used first.

@@ -4,11 +4,11 @@ type: system
 supports:
   - thinkMode: ['deep', 'off']
 shouldThink:
-  thinkTag: ["<think>", "</think>"]
+  thinkTag: ['<think>', '</think>']
 prompt:
-  bot_token: "<｜start▁of▁sentence｜>"
-  eot_token: "<｜end▁of▁sentence｜>"
-  system: "you are a helpful assistant."
+  bot_token: '<｜start▁of▁sentence｜>'
+  eot_token: '<｜end▁of▁sentence｜>'
+  system: 'you are a helpful assistant.'
 template: |-
   {%- set enable_thinking = shouldThink.mode == 3 %}
   {%- macro render_content(content, context_name) %}

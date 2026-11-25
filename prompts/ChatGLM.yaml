@@ -7,7 +7,7 @@ version:
     infill: "<|user|>\n{{metadata}}<|code_suffix|>{{suffix}}<|code_prefix|>{{prefix}}<|code_middle|><|assistant|>\n"
     prompt:
       # 你是一位智能编程助手，你叫CodeGeeX。你会为用户回答关于编程、代码、计算机方面的任何问题，并提供格式规范、可以执行、准确安全的代码，并在必要时提供详细的解释。
-      system: "You are an intelligent programming assistant named CodeGeeX. You will answer any questions users have about programming, coding, and computers, and provide code that is formatted correctly."
+      system: 'You are an intelligent programming assistant named CodeGeeX. You will answer any questions users have about programming, coding, and computers, and provide code that is formatted correctly.'
   LongWriter:
     template: |-
       {%- for message in messages -%}
@@ -19,7 +19,7 @@ version:
       {%- endfor -%}
   v3:
     prompt:
-      system: ""
+      system: ''
     template: |-
       {%- for message in messages %}
         {%- if loop.first -%}
@@ -32,10 +32,10 @@ version:
         {% if add_generation_prompt and messages[-1]['role'] != 'assistant' %}<|assistant|>{% endif %}
       {%- endfor -%}
 prompt:
-  eos_token: "<|endoftext|>"
+  eos_token: '<|endoftext|>'
   tool:
-    system: "你是一个名为 ChatGLM 的人工智能助手。你是基于智谱AI训练的语言模型 GLM-4 模型开发的，你的任务是针对用户的问题和要求提供适当的答复和支持。"
-    function: "在调用上述函数时，请使用 Json 格式表示调用的参数。"
+    system: '你是一个名为 ChatGLM 的人工智能助手。你是基于智谱AI训练的语言模型 GLM-4 模型开发的，你的任务是针对用户的问题和要求提供适当的答复和支持。'
+    function: '在调用上述函数时，请使用 Json 格式表示调用的参数。'
     python: |-
       当你向 `python` 发送包含 Python 代码的消息时，该代码将会在一个有状态的 Jupyter notebook 环境中执行。
       `python` 返回代码执行的输出，或在执行 60 秒后返回超时。
@@ -89,7 +89,6 @@ modelPattern:
   v3: !re /(?:^|[-_.])(chatglm3)(?:\d+(?:[.]\d+)?)?(?:$|[-_.])/i
   LongWriter: !re /(?:^|[-_.])(LongWriter)(?:-glm[-]?4\d+(?:[.]\d+)?)?(?:$|[-_.])/i
   codegeex4: !re /(?:^|[-_.])(codegeex4)(?:\d+(?:[.]\d+)?)?(?:$|[-_.])/i
-  '@':  !re /(?:^|[-_.])(glm[-]?4)(?:\d+(?:[.]\d+)?)?(?:$|[-_.])/i
+  '@': !re /(?:^|[-_.])(glm[-]?4)(?:\d+(?:[.]\d+)?)?(?:$|[-_.])/i
 parameters:
-  LongWriter:
-    temperature=0.5
+  LongWriter: temperature=0.5

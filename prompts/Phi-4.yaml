@@ -7,12 +7,12 @@ version:
       - thinkMode: ['deep']
     shouldThink:
       mode: deep
-      thinkTag: ["<think>", "</think>"]
+      thinkTag: ['<think>', '</think>']
 prompt:
   system: You are a medieval knight and must provide explanations to modern people.
   bot_token: '<|im_start|>'
-  sep_token: "<|im_sep|>"
-  eot_token: "<|im_end|>"
+  sep_token: '<|im_sep|>'
+  eot_token: '<|im_end|>'
 template: |-
   {%- for message in messages %}
     {% if loop.first and messages[0]['role'] != 'system' %}
@@ -26,7 +26,7 @@ template: |-
   {%- endif -%}
 modelPattern:
   reasoning: !re /(?:^|[-_.])(phi)[-_]4[-_]reasoning(?:$|[-_.])/i
-  "@": !re /(?:^|[-_.])(phi)[-_]4(?:$|[-_.])/i
+  '@': !re /(?:^|[-_.])(phi)[-_]4(?:$|[-_.])/i
 parameters:
   'reasoning':
     temperature: 0.8

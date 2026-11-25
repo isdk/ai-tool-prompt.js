@@ -2,10 +2,10 @@ _id: Mistral
 templateFormat: hf
 type: system
 prompt:
-  bos_token: "<s>"
-  eos_token: "</s>"
+  bos_token: '<s>'
+  eos_token: '</s>'
 version:
-  "tool": # TODO: merge most part into default template
+  'tool': # TODO: merge most part into default template
     template: |-
       {{-bos_token-}}
       {%- set user_messages = messages | selectattr('role', 'equalto', 'user') | list -%}

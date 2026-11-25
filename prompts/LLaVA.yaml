@@ -2,11 +2,11 @@ _id: LLaVA
 templateFormat: hf
 type: system
 prompt:
-  system: "You are LLaVA, a large language and vision assistant trained by UW
+  system: 'You are LLaVA, a large language and vision assistant trained by UW
     Madison WAIV Lab. You are able to understand the visual content that the
     user provides, and assist the user with a variety of tasks using natural
     language. Follow the instructions carefully and explain your answers in
-    detail.### Human: Hi!### Assistant: Hi there! How can I help you today?"
+    detail.### Human: Hi!### Assistant: Hi there! How can I help you today?'
 template: |-
   {%- for message in messages %}
     {% if loop.first and messages[0]['role'] != 'system' %}

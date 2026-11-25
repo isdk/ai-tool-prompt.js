@@ -4,17 +4,17 @@ type: system
 version:
   mediphi:
     prompt:
-      sys_token: "<|system|>"
-  "3.1":
+      sys_token: '<|system|>'
+  '3.1':
     prompt:
-      sys_token: "<|system|>"
-  "3.5":
+      sys_token: '<|system|>'
+  '3.5':
     prompt:
-      sys_token: "<|system|>"
+      sys_token: '<|system|>'
 prompt:
   system: You are a helpful AI assistant.
-  eot_token: "<|end|>"
-  sys_token: "<|user|>"
+  eot_token: '<|end|>'
+  sys_token: '<|user|>'
 template: |-
   {%- for message in messages %}
     {% if loop.first and messages[0]['role'] != 'system' %}
@@ -32,12 +32,12 @@ template: |-
   {%- endif -%}
 modelPattern:
   mediphi: !re /^(MediPhi)(?:$|[-_.])/i
-  "3.5": !re /^(phi[-_]3[.]5|OLMoE|flint)(?:$|[-_.])/i
-  "3.1": !re /^(phi)[-_]3[.]1(?:$|[-_.])/i
-  "@": !re /^(phi)[-_]3(?:$|[-_.])/i
+  '3.5': !re /^(phi[-_]3[.]5|OLMoE|flint)(?:$|[-_.])/i
+  '3.1': !re /^(phi)[-_]3[.]1(?:$|[-_.])/i
+  '@': !re /^(phi)[-_]3(?:$|[-_.])/i
 parameters:
   mediphi:
     stop_words: ['<|end|>']
     temperature: 0
-  "phi":
+  'phi':
     stop_words: ['<|end|>']
