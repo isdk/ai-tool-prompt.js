@@ -1,7 +1,16 @@
 // @vitest-environment node
-import { ClientTools, ErrorCode, Funcs, HttpClientToolTransport, HttpServerToolTransport, NotFoundError, ResClientTools, ResServerTools, ToolFunc, sleep } from "@isdk/ai-tool"
-import { ServerTools } from '@isdk/ai-tool'
-import { findPort } from '@isdk/ai-tool/test/util'
+import {
+  ClientTools,
+  ErrorCode,
+  Funcs,
+  HttpClientToolTransport,
+  HttpServerToolTransport,
+  ResClientTools,
+  RpcServerDispatcher,
+  RpcTransportManager,
+  ServerTools,
+  ToolFunc,
+} from '@isdk/ai-tool'
 
 import { AIPromptsFunc, AIPromptsName } from '../src/prompts-db'
 import { getVersionPromptSettings } from '../src'
@@ -27,23 +36,29 @@ describe('Prompts server api', () => {
     await promptsFunc.initData()
     promptsFunc.register()
 
-    await sleep(10)
-    server = new HttpServerToolTransport()
-    // TODO(tool-rpc 迁移): `mount()` 已被 `addRpcHandler()` 取代（见
-    // tool-rpc/test/res-server-tools.test.ts），本用例尚未迁移，目前仍是失败状态。
-    await (server as any).mount(ResServerTools, '/api')
+    // 执行侧读的是 dispatcher 的注册表，不是 transport 的：`mount(Class, path)` 那一步
+    // 现在拆成「registry 交给 dispatcher」+「前缀交给 transport」两件事。
+    RpcServerDispatcher.instance.registry = ServerTools
 
-    const port = await findPort(3000)
-    await server.start({port})
-    // console.log('server listening on ', result)
+    // 路由在 start 之前声明，且用裸 path 前缀（只说路由、不说底座）：端口要等监听之后
+    // 才知道 —— 先 findPort 再 bind 在并行 worker 之间有 TOCTOU 窗口，会随机 EADDRINUSE。
+    // `port: 0` 由内核在 listen 那一刻原子分配，端口从 getListenAddr() 读回。
+    server = new HttpServerToolTransport()
+    server.addRpcHandler('/api')
+    await server.start({port: 0, host: 'localhost'})
+    const port = Number(String(server.getListenAddr()).split(':').pop())
     apiRoot = `http://localhost:${port}/api`
 
-    const clientTransport = new HttpClientToolTransport(apiRoot);
-    await clientTransport.mount(ResClientTools)
+    // 客户端按 apiUrl 寻址 transport：scheme 绑好实现，地址写在工具类上，
+    // 再由 loadFrom() 从内置的 `rpcApis` 发现端点把 stub 拉下来（mount 只拷地址，不拉清单）。
+    RpcTransportManager.bindScheme('http', HttpClientToolTransport)
+    ResClientTools.apiUrl = apiRoot
+    await ResClientTools.loadFrom()
   })
 
   afterAll(async () => {
-    await server.stop()
+    await server.stop(true)
+    ResClientTools.apiUrl = undefined
     delete (ClientTools as any).items
     delete (ServerTools as any).items
   })
@@ -57,9 +72,13 @@ describe('Prompts server api', () => {
     } catch(e) {
       err = e
     }
-    expect(err).toBeInstanceOf(NotFoundError)
-    expect(err.message).toBe('Could not find 123.')
+    // v2 错误上 wire 只带 {code,status,message,data}（`dispatcher.handleError`），
+    // 错误类不在其中：客户端拿到的是 `RPC Error [404]: <message>` 的普通 Error，
+    // 断言只能落在 code / data / message 上（对照 tool-rpc 的 res-server-tools 用例）。
+    expect(err).toBeInstanceOf(Error)
+    expect(err.message).toContain('Could not find 123.')
     expect(err.code).toBe(ErrorCode.NotFound)
+    expect(err.status).toBe('not_found')
     expect(err.data).toStrictEqual({what: "123"})
   })
 
@@ -114,7 +133,7 @@ describe('Prompts server api', () => {
     expect(result).toMatchObject(prompt)
     result = await prompts.delete({id: prompt._id})
     expect(result).toHaveProperty('changes', 1)
-    await expect(prompts.get({id: prompt._id})).rejects.toThrow(NotFoundError)
+    await expect(prompts.get({id: prompt._id})).rejects.toThrow(`Could not find ${prompt._id}.`)
   })
 
   it('should get prompt for LLM', async () => {
@@ -164,15 +183,21 @@ describe('Prompts server api', () => {
     expect(result.prompt).toHaveProperty('_id', prompt._id)
     result = await prompts.delete({id: prompt._id})
     expect(result).toHaveProperty('changes', 1)
-    await expect(prompts.get({id: prompt._id})).rejects.toThrow(NotFoundError)
+    await expect(prompts.get({id: prompt._id})).rejects.toThrow(`Could not find ${prompt._id}.`)
   })
   it('should getLLMParameters', async () => {
     const prompts = ResClientTools.get(AIPromptsName)
     expect(prompts).toBeInstanceOf(ResClientTools)
-    let result = await prompts.getParameters({id: 'ChatML', model: 'minicpm'})
-    expect(result).toStrictEqual({
+    // MiniCPM 的 serial 在 `refactor: adjust minicpm model serial` 里重新分过：MiniCPM3 归
+    // ChatML，MiniCPM4/5（含 -v/-o）归 Qwen 的 qwen35，裸 `minicpm`（2.x）已无人认领。
+    // ChatML 侧没有 `parameters['@']` 兜底，所以 `parameters.minicpm` 那一档现在无人可命中
+    // （数据侧待清理：要么改名 `minicpm3`，要么删）。
+    let result = await prompts.getParameters({id: 'ChatML', model: 'minicpm3-4b'})
+    expect(result).toBeNull()
+    result = await prompts.getParameters({id: 'Qwen', model: 'minicpm4-0.5b'})
+    expect(result).toMatchObject({
       temperature: 0.7,
-      top_p: 0.7,
+      top_p: 0.8,
     })
     result = await prompts.getParameters({id: 'ChatML', model: 'violet_twilight-7b-chat.Q4_0'})
     expect(result).toStrictEqual({
@@ -237,7 +262,7 @@ describe('Prompts server api', () => {
 
     result = await prompts.delete({id: prompt._id})
     expect(result).toHaveProperty('changes', 1)
-    await expect(prompts.get({id: prompt._id})).rejects.toThrow(NotFoundError)
+    await expect(prompts.get({id: prompt._id})).rejects.toThrow(`Could not find ${prompt._id}.`)
   })
   it('should set priority prompt', async () => {
     const prompts = ResClientTools.get(AIPromptsName)
@@ -264,7 +289,7 @@ describe('Prompts server api', () => {
 
     result = await prompts.delete({id: prompt._id})
     expect(result).toHaveProperty('changes', 1)
-    await expect(prompts.get({id: prompt._id})).rejects.toThrow(NotFoundError)
+    await expect(prompts.get({id: prompt._id})).rejects.toThrow(`Could not find ${prompt._id}.`)
 
     result = await prompts.getPrompt({model: 'qwen1.5'})
     expect(result).toHaveProperty('prompt')
