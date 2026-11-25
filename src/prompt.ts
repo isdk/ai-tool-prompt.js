@@ -16,6 +16,8 @@ export interface AIPromptResult {
   id?: string
 }
 
+/* eslint-disable-next-line ts/no-unsafe-declaration-merging -- 刻意用 interface + class 合并类型：
+   interface 描述 prompt 数据结构，class 提供运行时实现 */
 export interface AIPrompt extends AIPromptSettings {}
 
 /**
@@ -288,6 +290,7 @@ export async function findPrompt(prompts:AIPromptSettings[], modelFileName: stri
 /**
  * Represents an AIPrompt
  */
+/* eslint-disable-next-line ts/no-unsafe-declaration-merging -- 同上：与上面的 interface AIPrompt 刻意合并 */
 export class AIPrompt extends AdvancePropertyManager {
   importFromFile(filepath: string) {
     const src = ConfigFile.loadSync(filepath)

@@ -2,3 +2,13 @@ node_modules
 dist
 web
 docs
+.cache
+
+# 由 commit-and-tag-version 生成
+CHANGELOG.md
+
+# 本地编辑器配置
+.vscode
+
+# 第三方参考素材（只读）
+refs

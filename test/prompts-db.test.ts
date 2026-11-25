@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { ClientTools, ErrorCode, Funcs, HttpClientToolTransport, HttpServerToolTransport, NotFoundError, ResClientTools, ResServerTools, ToolFunc, sleep } from "@isdk/ai-tool"
-import { FuncParams, ServerTools } from '@isdk/ai-tool'
+import { ServerTools } from '@isdk/ai-tool'
 import { findPort } from '@isdk/ai-tool/test/util'
 
 import { AIPromptsFunc, AIPromptsName } from '../src/prompts-db'
@@ -29,10 +29,12 @@ describe('Prompts server api', () => {
 
     await sleep(10)
     server = new HttpServerToolTransport()
-    await server.mount(ResServerTools, '/api')
+    // TODO(tool-rpc 迁移): `mount()` 已被 `addRpcHandler()` 取代（见
+    // tool-rpc/test/res-server-tools.test.ts），本用例尚未迁移，目前仍是失败状态。
+    await (server as any).mount(ResServerTools, '/api')
 
     const port = await findPort(3000)
-    const result = await server.start({port})
+    await server.start({port})
     // console.log('server listening on ', result)
     apiRoot = `http://localhost:${port}/api`
 
@@ -51,7 +53,7 @@ describe('Prompts server api', () => {
     expect(result).toBeInstanceOf(ResClientTools)
     let err: any
     try {
-      const res = await result.get({id: "123"})
+      await result.get({id: "123"})
     } catch(e) {
       err = e
     }
