@@ -18,6 +18,35 @@ interface AIPromptsFuncParams extends Partial<AIPromptSettings>, KVSqliteResFunc
 const __filename = fileURLToPath(import.meta.url)
 const __dirname = path.dirname(__filename)
 
+/**
+ * The template of a prompt that has none: the shape a chat falls back to when no prompt of the library fits
+ * the model it is asked of.
+ *
+ * It names the language it is written in and leaves the engine unwritten, which is how every entry this
+ * package renders itself looks.
+ */
+export const DefaultChatTemplatePrompt: AIPromptSettings = {
+  _id: 'default',
+  description: 'the role should be user, system, assistant',
+  templateFormat: 'jinja',
+  type: 'system',
+  prompt: {
+    system: 'This is a conversation between User and Assistant, a friendly Assistant. Assistant is helpful, kind, honest, good at writing, and never fails to answer any requests immediately and with precision.'
+  },
+  template:
+    '{%- for message in messages %}\n' +
+    "  {%- if loop.first and system and messages[0]['role'] != 'system' %}\n" +
+    "    {{- system + '\\n'}}\n" +
+    '  {%- endif -%}\n' +
+    "  {%- if message['role'] == 'system' -%}\n" +
+    "    {{- message['content'] + '\\n' -}}\n" +
+    '  {%- else -%}\n' +
+    "    {{- message['role']+': ' + message['content'] + '\\n' -}}\n" +
+    '  {%- endif -%}\n' +
+    '{%- endfor -%}\n' +
+    '{%- if add_generation_prompt -%}assistant: {% endif %}',
+}
+
 export class AIPromptsFunc extends KVSqliteResFunc<AIPromptsFuncParams> {
 
   async initData(initDir?: string, collection?: string) {
@@ -54,27 +83,7 @@ export class AIPromptsFunc extends KVSqliteResFunc<AIPromptsFuncParams> {
     }
     let prompt = this.get({id})
     if (!prompt && (!type || type === 'system')) {
-      prompt = {
-        _id: 'default',
-        description: 'the role should be user, system, assistant',
-        templateFormat: 'hf',
-        type: 'system',
-        prompt: {
-          system: 'This is a conversation between User and Assistant, a friendly Assistant. Assistant is helpful, kind, honest, good at writing, and never fails to answer any requests immediately and with precision.'
-        },
-        template:
-          '{%- for message in messages %}\n' +
-          "  {%- if loop.first and system and messages[0]['role'] != 'system' %}\n" +
-          "    {{- system + '\\n'}}\n" +
-          '  {%- endif -%}\n' +
-          "  {%- if message['role'] == 'system' -%}\n" +
-          "    {{- message['content'] + '\\n' -}}\n" +
-          '  {%- else -%}\n' +
-          "    {{- message['role']+': ' + message['content'] + '\\n' -}}\n" +
-          '  {%- endif -%}\n' +
-          '{%- endfor -%}\n' +
-          '{%- if add_generation_prompt -%}assistant: {% endif %}'
-      }
+      prompt = DefaultChatTemplatePrompt
     }
     return {prompt, id}
   }

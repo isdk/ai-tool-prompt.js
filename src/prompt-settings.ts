@@ -54,6 +54,15 @@ export interface AISupportObject {
 
 export type AISupportItem = string|AISupportObject|AISupportObjectItem
 
+/**
+ * The engine that renders a template the way the model is answered by: the jinja engine of `llama.cpp`.
+ *
+ * A prompt leaves `templateEngine` unwritten when its own template engine renders the template, which is the
+ * case every prompt was until an engine of a model could be asked. Only the exception is written, so an entry
+ * that names an engine says out loud that it is not rendered the way it always was.
+ */
+export const LlamaCppTemplateEngine = 'llama-cpp' as const
+
 export type AIDefaultPrompt = Record<string, string> | {
   system?: string, ai?: string, human?: string,
   bot_token?: string, eot_token?: string, end_of_turn?: string, begin_of_turn?: string,
@@ -73,7 +82,11 @@ export interface AIPromptSettings {
   modelPattern?: {[ver: string]: AIModelNameRules} | AIModelNameRules
   modelSize?: string|number
   excludeModels?: AIModelNameRules
+  // the language `template` is written in: 'jinja' (the default), 'env', 'golang', 'fstring'
   templateFormat?: string
+  // who renders `template`; only the exception is written, and the exception is the engine of the model
+  // (`llama.cpp`), which renders the template a model file stores and can also render the one of a prompt
+  templateEngine?: typeof LlamaCppTemplateEngine
   // where the template came from; 'model' means the template the model file stores
   templateSource?: 'model' | 'prompt'
   // the default prompt tempalte data if any
@@ -101,6 +114,7 @@ export const AIPromptSchema = {
   description: {type: 'string'},
   modelPattern: {type: 'any'},
   templateFormat: {type: 'string'},
+  templateEngine: {type: 'string'},
   templateSource: {type: 'string'},
   prompt: {type: 'any'},
   version: {type: 'any'},
