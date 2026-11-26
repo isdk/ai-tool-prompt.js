@@ -87,8 +87,6 @@ export interface AIPromptSettings {
   // who renders `template`; only the exception is written, and the exception is the engine of the model
   // (`llama.cpp`), which renders the template a model file stores and can also render the one of a prompt
   templateEngine?: typeof LlamaCppTemplateEngine
-  // where the template came from; 'model' means the template the model file stores
-  templateSource?: 'model' | 'prompt'
   // the default prompt tempalte data if any
   prompt?: AIDefaultPrompt
   version?: {[ver: string]: AIDefaultPrompt}
@@ -115,7 +113,6 @@ export const AIPromptSchema = {
   modelPattern: {type: 'any'},
   templateFormat: {type: 'string'},
   templateEngine: {type: 'string'},
-  templateSource: {type: 'string'},
   prompt: {type: 'any'},
   version: {type: 'any'},
   parameters: {type: 'any'},
