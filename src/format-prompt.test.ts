@@ -171,3 +171,37 @@ describe('the values a template of an entry is rendered with', () => {
     expect(await getPromptTemplateDefaults(chatTemplate)).toEqual({})
   })
 })
+
+describe('the block of a version of a model', () => {
+  const entry = () => ({
+    version: 'v2',
+    prompt: {
+      _id: 'Versioned', type: 'system', templateFormat: 'jinja',
+      template: '[{{ system }}][{{ only_of_v2 }}]',
+      prompt: {system: 'as the entry says', supports: ['tools']},
+      supports: ['tools'],
+      version: {v2: {prompt: {system: 'as the version says', only_of_v2: 'only of v2'}, supports: ['parallelToolCalls']}}
+    }
+  }) as unknown as AIPromptResult
+
+  it('lays the block of the version over the block of the entry', async () => {
+    // a version of a model is what a model is, and the entry is what a family of models is: the more specific
+    // of the two answers, and not the other way round
+    const {data} = await getPromptSettings({}, entry())
+    expect(data.system).toBe('as the version says')
+    expect(data.only_of_v2).toBe('only of v2')
+  })
+
+  it('takes the version of a model from the entry when the caller says nothing', async () => {
+    const {data} = await getPromptSettings({}, entry())
+    expect(data.version).toBe('v2')
+  })
+
+  it('gives the values a template of an entry is rendered with of the version asked for', async () => {
+    expect(await getPromptTemplateDefaults(entry())).toMatchObject({
+      system: 'as the version says',
+      only_of_v2: 'only of v2',
+      version: 'v2'
+    })
+  })
+})
