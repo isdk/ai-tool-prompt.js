@@ -1,8 +1,9 @@
-import { cloneDeep, defaultsDeep, omit, omitBy } from 'lodash-es'
+import { cloneDeep, defaultsDeep, omitBy } from 'lodash-es'
 import { AIChatMessageParam, defaultsWithConcat, PromptTemplate, StringTemplateFinalValue } from '@isdk/ai-tool'
 
-import { AIPromptSettings, AISupportItem, AISupportObject } from "./prompt-settings"
+import { AIPromptSettings } from "./prompt-settings"
 import { AIPromptResult } from './prompt'
+import { AIToolSupport, normalizeSupports, toolSupportOf } from './prompt-supports'
 import { getValueExtends } from './getValueExtends'
 
 export interface PromptTemplateData {
@@ -74,49 +75,31 @@ export async function getPromptSettings(data: PromptTemplateData, chatTemplate: 
   }
 }
 
+/**
+ * What a prompt file says a model does of the tools of a request.
+ *
+ * A prompt writes `supports:` as words and blocks; this answers with the names an engine of a model reports a
+ * template by, the block of a version laid over the block of the entry name by name. It says nothing of a model
+ * a prompt file says nothing of: the capabilities of a model are read out of its template first, and only what
+ * a file corrects arrives here.
+ */
+export async function getPromptToolSupport(chatTemplate: AIPromptResult): Promise<AIToolSupport|undefined> {
+  const promptSettings = typeof chatTemplate.version === 'string'
+    ? getVersionPromptSettings(chatTemplate.version, cloneDeep(chatTemplate.prompt))
+    : chatTemplate.prompt
+
+  return toolSupportOf(promptSettings.supports)
+}
+
 export function getVersionPromptSettings(version: string, promptSettings: AIPromptSettings) {
   const versionPrompt = getValueExtends(version, promptSettings.version, true)
   if (versionPrompt) {
     promptSettings = defaultsWithConcat(versionPrompt, promptSettings)
   }
   if (Array.isArray(promptSettings.supports)) {
-    promptSettings.supports = normalizeSupportsOption(promptSettings.supports)
+    promptSettings.supports = normalizeSupports(promptSettings.supports)
   }
   return promptSettings
-}
-
-function normalizeSupportsOption(supports: AISupportItem[]|AISupportObject) {
-  if (Array.isArray(supports)) {
-    const result: AISupportObject = {}
-    supports.forEach(item => {
-      if (typeof item === 'string') {
-        result[item] = true
-      } else if (item && typeof item === 'object') {
-        const entries = Object.entries(item)
-        let id: string|undefined
-        let value: any
-        if (entries.length === 1) {
-          id = entries[0][0]
-          value = entries[0][1]
-        } else {
-          id = (item._id || item.id || item.name) as string
-          if (id) {
-            value = omit(item, ['_id', 'id', 'name'])
-          }
-        }
-        if (id) {
-          const oldValue = result[id]
-          if (!Array.isArray(value) && typeof value === 'object') {
-            result[id] = defaultsDeep(result[id], value)
-          } else if (oldValue == null) {
-            result[id] = value
-          }
-        }
-      }
-    })
-    return result
-  }
-  return supports
 }
 
 function keepJsonSerializable(data: any) {

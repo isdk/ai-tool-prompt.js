@@ -1,3 +1,4 @@
+export * from './prompt-supports'
 export * from './prompt-settings'
 export * from './prompt'
 export * from './prompts-db'
