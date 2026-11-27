@@ -29,9 +29,8 @@ export async function formatPrompt(data: PromptTemplateData, chatTemplate: AIPro
 export async function getPromptTemplateDefaults(chatTemplate: AIPromptResult) {
   // the version of a model is a variable of a template, and the block a version declares belongs to it; reading
   // the values of an entry does not change the entry, so the version is laid over a copy
-  const version = typeof chatTemplate.version === 'string' ? chatTemplate.version : undefined
   const {data} = await getPromptSettings(
-    {version},
+    {},
     {...chatTemplate, prompt: cloneDeep(chatTemplate.prompt)} as AIPromptResult
   )
 
@@ -50,15 +49,20 @@ export async function getPromptTemplateDefaults(chatTemplate: AIPromptResult) {
 export async function getPromptSettings(data: PromptTemplateData, chatTemplate: AIPromptResult) {
   data = keepJsonSerializable(data)
 
-  const version = data.version
-  let promptSettings = chatTemplate.prompt
+  // a version of a model is named by the caller of a prompt, or by the entry of a prompt that was fitted to a
+  // model: the second is what the entry says the model is, and it is not the business of a caller to name it
+  const version = typeof data.version === 'string' ? data.version
+    : typeof chatTemplate.version === 'string' ? chatTemplate.version : undefined
 
-  const rootPrompt = promptSettings.prompt
+  let promptSettings = chatTemplate.prompt
   if (version) {
     promptSettings = getVersionPromptSettings(version, promptSettings)
   }
 
-  const defaultPrompt = defaultsDeep({}, rootPrompt, promptSettings.prompt)
+  // the block a version declares is laid over the block of the entry, which `getVersionPromptSettings` has
+  // already done: what a model is answers before what a family of models is. the merged block is copied here,
+  // so that reading the values of an entry does not change the entry
+  const defaultPrompt = defaultsDeep({}, promptSettings.prompt)
   data = defaultsDeep(data, defaultPrompt)
   data = await formatObject(data, promptSettings.templateFormat)
   if (typeof chatTemplate.version === 'string') {
