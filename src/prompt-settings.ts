@@ -63,6 +63,19 @@ export type AISupportItem = string|AISupportObject|AISupportObjectItem
  */
 export const LlamaCppTemplateEngine = 'llama-cpp' as const
 
+/**
+ * Who calls the tools of a request, and who reads the call out of the answer.
+ *
+ * `model`: the template of a model writes the tools into the prompt, and the runtime of that model reads the
+ * call back. That runtime holds the grammar its own template asks for, so there is no room in it for a grammar
+ * of a caller.
+ * `prompt`: this package writes the tools into the prompt, with the template of a prompt file, and reads the
+ * call back itself, with a grammar built from the tools to hold an answer to one.
+ *
+ * Said by nothing, a call is decided by what the runtime of it is able to do.
+ */
+export type AIToolMode = 'model' | 'prompt'
+
 export type AIDefaultPrompt = Record<string, string> | {
   system?: string, ai?: string, human?: string,
   bot_token?: string, eot_token?: string, end_of_turn?: string, begin_of_turn?: string,
@@ -87,6 +100,9 @@ export interface AIPromptSettings {
   // who renders `template`; only the exception is written, and the exception is the engine of the model
   // (`llama.cpp`), which renders the template a model file stores and can also render the one of a prompt
   templateEngine?: typeof LlamaCppTemplateEngine
+  // who calls the tools of a request; a prompt that says nothing claims nothing, and the runtime of a call
+  // decides between them by what it is able to do
+  toolMode?: AIToolMode
   // the default prompt tempalte data if any
   prompt?: AIDefaultPrompt
   version?: {[ver: string]: AIDefaultPrompt}
@@ -113,6 +129,7 @@ export const AIPromptSchema = {
   modelPattern: {type: 'any'},
   templateFormat: {type: 'string'},
   templateEngine: {type: 'string'},
+  toolMode: {type: 'string'},
   prompt: {type: 'any'},
   version: {type: 'any'},
   parameters: {type: 'any'},
