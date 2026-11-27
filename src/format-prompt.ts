@@ -1,4 +1,4 @@
-import { defaultsDeep, omit, omitBy } from 'lodash-es'
+import { cloneDeep, defaultsDeep, omit, omitBy } from 'lodash-es'
 import { AIChatMessageParam, defaultsWithConcat, PromptTemplate, StringTemplateFinalValue } from '@isdk/ai-tool'
 
 import { AIPromptSettings, AISupportItem, AISupportObject } from "./prompt-settings"
@@ -16,6 +16,34 @@ export async function formatPrompt(data: PromptTemplateData, chatTemplate: AIPro
   const args = await getPromptSettings(data, chatTemplate)
   args.data.enable_thinking = args.data.shouldThink?.mode >= 2
   const result = await PromptTemplate.format(args)
+  return result
+}
+
+/**
+ * The values a template of an entry is rendered with, besides the messages of a chat.
+ *
+ * An engine of a model is not part of this package, and is not handed these values for free: the block a prompt
+ * declares for its own template, the marker of a turn and the words of a system, travels with the template.
+ * A value of a shape only this package walks does not.
+ */
+export async function getPromptTemplateDefaults(chatTemplate: AIPromptResult) {
+  // the version of a model is a variable of a template, and the block a version declares belongs to it; reading
+  // the values of an entry does not change the entry, so the version is laid over a copy
+  const version = typeof chatTemplate.version === 'string' ? chatTemplate.version : undefined
+  const {data} = await getPromptSettings(
+    {version},
+    {...chatTemplate, prompt: cloneDeep(chatTemplate.prompt)} as AIPromptResult
+  )
+
+  const result: Record<string, string | number | boolean> = {}
+  for (const key of Object.keys(data)) {
+    const value = data[key]
+    // a template is not a variable of itself
+    if (key === 'template') {continue}
+    if (typeof value === 'string' || typeof value === 'number' || typeof value === 'boolean') {
+      result[key] = value
+    }
+  }
   return result
 }
 
