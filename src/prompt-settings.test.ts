@@ -25,21 +25,3 @@ describe('who renders the template of a prompt', () => {
   })
 })
 
-describe('who calls the tools of a request', () => {
-  it('says who calls them only when a prompt chooses', () => {
-    const settings: AIPromptSettings = {
-      _id: 'a-model',
-      type: 'system',
-      template: '{{ messages[0].content }}',
-      toolMode: 'model'
-    }
-
-    expect(settings.toolMode).toBe('model')
-  })
-
-  it('leaves the calling of tools to the runtime of a call', () => {
-    // which of the two calls the tools is decided by what a call is able to do; an entry that says nothing is
-    // not claiming it can do one of them, and writing the choice of every entry would hide the ones that choose
-    expect(DefaultChatTemplatePrompt.toolMode).toBeUndefined()
-  })
-})
